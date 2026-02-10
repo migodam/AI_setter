@@ -1,0 +1,8 @@
+# config.yml
+# This file contains the configuration for the AI Question Generation application.
+
+# OpenAI API Configuration
+# IMPORTANT: Replace "your_openai_api_key_here" with your actual OpenAI API key.
+# Do not commit your API key to version control.
+openai:
+  api_key: "your_openai_api_key_here"

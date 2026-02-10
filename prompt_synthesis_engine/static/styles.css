@@ -1,0 +1,366 @@
+:root {
+    --primary-color: #007bff;
+    --secondary-color: #6c757d;
+    --background-color: #f8f9fa;
+    --text-color: #212529;
+    --border-color: #dee2e6;
+    --card-bg: #ffffff;
+    --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    --success-color: #28a745;
+    --error-color: #dc3545;
+    --warning-color: #ffc107;
+    --info-color: #17a2b8;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--background-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 2rem;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    padding: 2rem;
+}
+
+header {
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+}
+
+header h1 {
+    color: var(--primary-color);
+    margin: 0;
+}
+
+main > div {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+}
+
+h2 {
+    color: var(--secondary-color);
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 0.5rem;
+    margin-top: 0;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+}
+
+.form-group input[type="text"],
+.form-group input[type="password"], /* Added password type */
+.form-group input[type="number"],
+.form-group textarea,
+.form-group select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+button {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    margin-right: 0.5rem; /* Add some spacing between buttons */
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:disabled {
+    background-color: #a0c7e8;
+    cursor: not-allowed;
+}
+
+.status {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 4px;
+    display: none; /* Hidden by default */
+}
+
+.status.loading {
+    display: block;
+    background-color: #e9ecef;
+    color: var(--secondary-color);
+    border-left: 5px solid var(--primary-color);
+}
+
+.status.error {
+    display: block;
+    background-color: #f8d7da;
+    color: var(--error-color);
+    border-left: 5px solid var(--error-color);
+}
+.status.info {
+    display: block;
+    background-color: #d1ecf1;
+    color: var(--info-color);
+    border-left: 5px solid var(--info-color);
+}
+.status.warning {
+    display: block;
+    background-color: #fff3cd;
+    color: var(--warning-color);
+    border-left: 5px solid var(--warning-color);
+}
+
+
+.elicitation-area {
+    background-color: #e6f7ff; /* Light blue background for elicitation */
+    border-color: #91d5ff;
+}
+.elicitation-area h2 {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+
+.question-display {
+    margin-top: 1rem;
+}
+
+.question-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: var(--shadow);
+}
+
+.question-card.editing {
+    border: 2px solid var(--primary-color);
+    box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+}
+
+.question-card h3 {
+    margin-top: 0;
+    color: var(--primary-color);
+}
+
+.question-card .stem {
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+
+.question-card .options {
+    list-style: none;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.question-card .options li {
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.question-card .options li:last-child {
+    border-bottom: none;
+}
+
+.question-card .answer {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.question-card .correct-answer-text {
+    font-weight: bold;
+    color: var(--success-color);
+}
+
+.question-card .analysis {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+.question-card .analysis ol {
+    padding-left: 1.5rem;
+}
+
+.placeholder {
+    color: var(--secondary-color);
+    text-align: center;
+    padding: 2rem;
+    font-style: italic;
+}
+
+.export-section .export-controls {
+    display: flex;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.export-section .export-controls select {
+    flex-grow: 1;
+    margin-right: 1rem;
+}
+
+
+.export-display pre {
+    background-color: #e9ecef;
+    padding: 1rem;
+    border-radius: 4px;
+    max-height: 300px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
+
+/* Modal Styles */
+.modal {
+    display: none; /* Hidden by default */
+    position: fixed; /* Stay in place */
+    z-index: 1000; /* Sit on top */
+    left: 0;
+    top: 0;
+    width: 100%; /* Full width */
+    height: 100%; /* Full height */
+    overflow: auto; /* Enable scroll if needed */
+    background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+    padding-top: 60px;
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 5% auto; /* 15% from the top and centered */
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%; /* Could be more or less, depending on screen size */
+    max-width: 700px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    position: relative;
+}
+
+.close-button {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.close-button:hover,
+.close-button:focus {
+    color: black;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+#history-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-bottom: 1rem;
+}
+
+#history-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+#history-list li {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px dashed var(--border-color);
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#history-list li:hover {
+    background-color: #f1f1f1;
+}
+
+#history-list li.selected {
+    background-color: var(--primary-color);
+    color: white;
+}
+
+#history-detail {
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 1rem;
+    background-color: #f8f9fa;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+/* Auth Section Styles */
+.auth-section {
+    position: absolute; /* Position relative to header */
+    top: 1rem;
+    right: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+#login-form {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+#login-form input {
+    width: 120px;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.8rem;
+}
+
+#login-form button {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    margin-right: 0; /* Override default button margin */
+}
+
+#login-status {
+    font-size: 0.8rem;
+    margin-left: 0.5rem;
+}
+
+#user-display {
+    font-weight: bold;
+    font-size: 0.9rem;
+    color: var(--primary-color);
+}
+
+#logout-btn {
+    background-color: var(--secondary-color);
+    padding: 0.3rem 0.8rem;
+    font-size: 0.8rem;
+    margin-right: 0;
+}
+#logout-btn:hover {
+    background-color: #5a6268;
+}

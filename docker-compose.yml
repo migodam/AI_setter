@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  ai_question_generator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      # IMPORTANT: Replace with your actual OpenAI API Key or use Docker secrets
+      OPENAI_API_KEY: "YOUR_KEY" 
+    volumes:
+      # Mount the project directory to enable live reloading during development
+      # For production, you might not want this
+      - .:/app
+    # Command to run the application using uvicorn
+    command: uvicorn prompt_synthesis_engine.main:app --host 0.0.0.0 --port 8000 --reload

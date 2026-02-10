@@ -1,0 +1,141 @@
+import pytest
+import json
+from unittest.mock import patch, MagicMock
+import os
+import io
+import subprocess
+from jinja2 import FileSystemLoader
+
+from prompt_synthesis_engine.latex_exporter import LaTeXExporter, LATEX_TEMPLATES_DIR
+from prompt_synthesis_engine.pdf_exporter import PDFExporter
+from prompt_synthesis_engine.models import Question
+
+# Fixture for sample question data
+@pytest.fixture
+def sample_math_question():
+    return {
+        "id": "q-math-001",
+        "question_type": "SINGLE_CHOICE",
+        "stem": r"设函数 $f(x) = x^2 - 2x + 3$，则 $f(x)$ 的最小值是：",
+        "knowledge_points": [{"id": "math-k-001", "name": "二次函数", "subject": "高中数学"}],
+        "answer": {
+            "options": [
+                {"key": "A", "value": "1"},
+                {"key": "B", "value": "2"},
+                {"key": "C", "value": "3"},
+                {"key": "D", "value": "4"}
+            ],
+            "correct_key": "B"
+        },
+        "analysis": {
+            "stem": r"函数 $f(x) = x^2 - 2x + 3 = (x-1)^2 + 2$。",
+            "steps": [
+                r"将函数配方：$f(x) = (x^2 - 2x + 1) + 2 = (x-1)^2 + 2$。",
+                r"当 $(x-1)^2 = 0$，即 $x=1$ 时，$f(x)$ 取得最小值。"
+            ]
+        },
+        "created_by": "test-user"
+    }
+
+@pytest.fixture
+def sample_essay_question():
+    return {
+        "id": "q-essay-001",
+        "question_type": "ESSAY",
+        "stem": "简述光合作用的过程。",
+        "knowledge_points": [{"id": "bio-k-001", "name": "光合作用", "subject": "生物"}],
+        "answer": {"correct_value": "光合作用是绿色植物利用光能，把二氧化碳和水转化成储存能量的有机物，并释放氧气的过程。"},
+        "analysis": {"stem": "考查光合作用的基本概念。", "steps": []},
+        "created_by": "test-user"
+    }
+
+@pytest.fixture(autouse=True)
+def setup_latex_template(tmp_path):
+    """Ensures a dummy LaTeX template exists for testing and patches the loader."""
+    template_dir = tmp_path / "templates" / "latex"
+    template_dir.mkdir(parents=True, exist_ok=True)
+    template_file = template_dir / "question_paper.tex"
+    # Basic template for testing
+    template_content = r"""
+\documentclass{article}
+\usepackage{ctex}
+\title{\VAR{ title }}
+\begin{document}
+\maketitle
+\BLOCK{ for question in questions }
+\VAR{ question.stem }
+\BLOCK{ endfor }
+\end{document}
+"""
+    template_file.write_text(template_content, encoding="utf-8")
+    
+    # Patch the loader in latex_exporter to use our temporary directory
+    with patch('prompt_synthesis_engine.latex_exporter.latex_env.loader', FileSystemLoader(str(template_dir))):
+        yield
+
+# --- Tests for LaTeXExporter ---
+
+def test_latex_exporter_single_choice(sample_math_question):
+    exporter = LaTeXExporter()
+    latex_output = exporter.export_questions([sample_math_question])
+    assert r"\documentclass{article}" in latex_output
+    assert r"设函数 $f(x) = x^2 - 2x + 3$" in latex_output
+
+def test_latex_exporter_essay_question(sample_essay_question):
+    exporter = LaTeXExporter()
+    latex_output = exporter.export_questions([sample_essay_question])
+    assert r"简述光合作用的过程。" in latex_output
+
+def test_latex_exporter_invalid_question_data():
+    exporter = LaTeXExporter()
+    with pytest.raises(ValueError, match="Invalid question data detected during LaTeX export"):
+        exporter.export_questions([{"id": "invalid"}])
+
+# --- Tests for PDFExporter ---
+
+@patch('subprocess.run')
+@patch('builtins.open', new_callable=MagicMock)
+@patch('os.path.exists', return_value=True)
+@patch('tempfile.TemporaryDirectory')
+def test_pdf_exporter_success(mock_temp_dir, mock_os_path_exists, mock_open, mock_subprocess_run, sample_math_question):
+    mock_temp_dir.return_value.__enter__.return_value = "/mock/temp/dir"
+    mock_subprocess_run.return_value = MagicMock(stderr="", stdout="")
+    mock_open.return_value.__enter__.return_value = io.BytesIO(b"mock pdf content")
+
+    exporter = PDFExporter()
+    pdf_content = exporter.export_questions([sample_math_question])
+
+    assert pdf_content == b"mock pdf content"
+    assert mock_subprocess_run.called
+
+@patch('subprocess.run')
+@patch('tempfile.TemporaryDirectory')
+def test_pdf_exporter_compilation_failure(mock_temp_dir, mock_subprocess_run, sample_math_question):
+    mock_temp_dir.return_value.__enter__.return_value = "/mock/temp/dir"
+    mock_subprocess_run.side_effect = subprocess.CalledProcessError(
+        returncode=1, cmd="xelatex", stderr="LaTeX Error!"
+    )
+
+    exporter = PDFExporter()
+    with pytest.raises(RuntimeError, match="LaTeX compilation failed"):
+        exporter.export_questions([sample_math_question])
+
+@patch('subprocess.run')
+@patch('os.path.exists', return_value=False)
+@patch('tempfile.TemporaryDirectory')
+def test_pdf_exporter_pdf_not_found_after_compilation(mock_temp_dir, mock_os_path_exists, mock_subprocess_run, sample_math_question):
+    mock_temp_dir.return_value.__enter__.return_value = "/mock/temp/dir"
+    mock_subprocess_run.return_value = MagicMock(stderr="", stdout="")
+
+    exporter = PDFExporter()
+    with pytest.raises(RuntimeError, match="PDF file not generated by LaTeX compiler"):
+        exporter.export_questions([sample_math_question])
+
+@patch('subprocess.run', side_effect=FileNotFoundError("xelatex not found"))
+@patch('tempfile.TemporaryDirectory')
+def test_pdf_exporter_compiler_not_found(mock_temp_dir, mock_subprocess_run, sample_math_question):
+    mock_temp_dir.return_value.__enter__.return_value = "/mock/temp/dir"
+
+    exporter = PDFExporter()
+    with pytest.raises(RuntimeError, match="LaTeX compiler \\(xelatex\\) not found"):
+        exporter.export_questions([sample_math_question])
